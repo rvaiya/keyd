@@ -287,7 +287,8 @@ class Wlroots():
                     windows[obj]['appid'] = self.wl.read_string(payload)
                 elif event == 4:
                     # zwlr_foreign_toplevel_handle_v1::state event
-                    if active_window == windows[obj]:
+                    was_active = active_window is windows[obj]
+                    if was_active:
                         active_window = None
                     window_is_active = False
 
@@ -302,6 +303,9 @@ class Wlroots():
 
                     if window_is_active:
                         active_window = windows[obj]
+                    elif was_active:
+                        # Focus went to a launcher, panel or empty workspace
+                        self.on_window_change('', '')
                 elif event == 5 and active_window == windows[obj]:
                     # zwlr_foreign_toplevel_handle_v1::done event
                     self.on_window_change(active_window['appid'], active_window['title'])
